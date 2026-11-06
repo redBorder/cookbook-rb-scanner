@@ -13,6 +13,20 @@
       node[:organization_uuid] = scanner_node["redborder"]["organization_uuid"] if scanner_node["redborder"] and scanner_node["redborder"]["organization_uuid"]
       node[:building] = scanner_node["redborder"]["building"] if scanner_node["redborder"] and scanner_node["redborder"]["building"]
       node[:building_uuid] = scanner_node["redborder"]["building_uuid"] if scanner_node["redborder"] and scanner_node["redborder"]["building_uuid"]
+      # SNMP credentials set on the scanner sensor, used by the topology scan to read LLDP/CDP neighbors
+      redborder = scanner_node["redborder"]
+      if redborder and redborder["snmp_version"].is_a?(String) and !redborder["snmp_version"].empty?
+        node[:snmp] = {
+          version: redborder["snmp_version"],
+          community: redborder["snmp_community"],
+          security_level: redborder["snmp_security_level"],
+          username: redborder["snmp_username"],
+          auth_protocol: redborder["snmp_auth_protocol"],
+          auth_password: redborder["snmp_auth_password"],
+          priv_protocol: redborder["snmp_priv_protocol"],
+          priv_password: redborder["snmp_priv_password"]
+        }.reject { |_, v| v.nil? }
+      end
       all_nodes.push(node)
     end
   result = {"sensors" => all_nodes}

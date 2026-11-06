@@ -40,7 +40,9 @@ action :add do
       source 'rb-scanner-request_config.json.erb'
       owner 'root'
       group 'root'
-      mode '0644'
+      # Holds the SNMP credentials of the scanner sensors, so it is not world readable.
+      mode '0600'
+      sensitive true
       retries 2
       cookbook 'rbscanner'
       variables(scanner_nodes: scanner_nodes)
