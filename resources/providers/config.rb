@@ -13,6 +13,15 @@ action :add do
       action :install
     end
 
+    # Tools used by the topology scan: snmpwalk for LLDP/CDP neighbors and traceroute for router paths.
+    # Optional, the scan skips what is missing, so a failed install must not fail the run.
+    %w(net-snmp-utils traceroute).each do |pkg|
+      dnf_package pkg do
+        ignore_failure true
+        action :install
+      end
+    end
+
     directory '/usr/share/redborder-scanner/conf' do
       owner 'root'
       group 'root'
