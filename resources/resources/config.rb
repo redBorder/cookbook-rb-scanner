@@ -1,6 +1,6 @@
 # Cookbook:: rbscanner
 # Resource:: config
-actions :add, :remove, :register, :deregister
+actions :add, :remove
 default_action :add
 
 attribute :cdomain, kind_of: String, default: 'redborder.cluster'
