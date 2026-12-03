@@ -1,8 +1,6 @@
 # Cookbook:: rbscanner
 # Provider:: config
 
-include Rbscanner::Helper
-
 action :add do
   begin
     scanner_nodes = new_resource.scanner_nodes
@@ -81,45 +79,6 @@ action :remove do
     end
 
     Chef::Log.info('redborder-scanner has been deleted correctly.')
-  rescue => e
-    Chef::Log.error(e.message)
-  end
-end
-
-action :register do
-  begin
-    unless node['redborder-scanner']['registered']
-      query = {}
-      query['ID'] = "redborder-scanner-#{node['hostname']}"
-      query['Name'] = 'redborder-scanner'
-      query['Address'] = "#{node['ipaddress']}"
-      query['Port'] = 443
-      json_query = Chef::JSONCompat.to_json(query)
-
-      execute 'Register service in consul' do
-        command "curl -X PUT http://localhost:8500/v1/agent/service/register -d '#{json_query}' &>/dev/null"
-        action :nothing
-      end.run_action(:run)
-
-      node.normal['redborder-scanner']['registered'] = true
-    end
-    Chef::Log.info('redborder-scanner service has been registered in consul')
-  rescue => e
-    Chef::Log.error(e.message)
-  end
-end
-
-action :deregister do
-  begin
-    if node['redborder-scanner']['registered']
-      execute 'Deregister service in consul' do
-        command "curl -X PUT http://localhost:8500/v1/agent/service/deregister/redborder-scanner-#{node['hostname']} &>/dev/null"
-        action :nothing
-      end.run_action(:run)
-
-      node.normal['redborder-scanner']['registered'] = false
-    end
-    Chef::Log.info('redborder-scanner service has been deregistered from consul')
   rescue => e
     Chef::Log.error(e.message)
   end
