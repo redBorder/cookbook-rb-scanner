@@ -1,60 +1,60 @@
 # Cookbook:: rbscanner
 # Provider:: config
+#
+# Installs the rb-scanner engine (package redborder-scanner). It has no
+# daemon: redborder-webui runs it on the managers and, through
+# redborder-satellite (custom commands scanner_start/scanner_cancel, see
+# cookbook-rb-hub-satellite), on the client proxies that have scanner sensors.
+# It replaces the nmap based rb-scanner-request poller and its
+# redborder-scanner service, which are removed.
 
 include Rbscanner::Helper
 
 action :add do
   begin
-    scanner_nodes = new_resource.scanner_nodes
-    rb_webui = new_resource.rb_webui
-
-    # install package
-    dnf_package 'rb-scanner-request' do
-      action :install
-    end
-
-    directory '/usr/share/redborder-scanner/conf' do
-      owner 'root'
-      group 'root'
-      mode '0700'
-      action :create
-      recursive true
-    end
-
-    link '/etc/redborder-scanner' do
-      to '/usr/share/redborder-scanner/conf'
-    end
-
-    template '/etc/sysconfig/rb-scanner-request' do
-      source 'rb-scanner-request_sv.erb'
-      owner 'root'
-      group 'root'
-      mode '0644'
-      retries 2
-      cookbook 'rbscanner'
-      variables(rb_webui: rb_webui)
-      notifies :restart, 'service[redborder-scanner]', :delayed
-    end
-
-    template '/usr/share/redborder-scanner/conf/config.json' do
-      source 'rb-scanner-request_config.json.erb'
-      owner 'root'
-      group 'root'
-      mode '0644'
-      retries 2
-      cookbook 'rbscanner'
-      variables(scanner_nodes: scanner_nodes)
-      notifies :restart, 'service[redborder-scanner]', :delayed
-    end
-
+    # old engine (nmap + poller service)
     service 'redborder-scanner' do
-      service_name 'redborder-scanner'
       ignore_failure true
-      supports status: true, restart: true, enable: true
-      action [:start, :enable]
+      supports status: true, enable: true
+      action [:stop, :disable]
+      only_if { ::File.exist?('/usr/lib/systemd/system/redborder-scanner.service') }
     end
 
-    Chef::Log.info('redborder-scanner has been configured correctly.')
+    dnf_package 'rb-scanner-request' do
+      action :remove
+      ignore_failure true
+    end
+
+    %w(/etc/redborder-scanner /usr/share/redborder-scanner /etc/sysconfig/rb-scanner-request).each do |path|
+      directory path do
+        recursive true
+        action :delete
+        only_if { ::File.directory?(path) }
+      end
+      file path do
+        action :delete
+        only_if { ::File.file?(path) }
+      end
+    end
+
+    dnf_package 'redborder-scanner' do
+      action :upgrade
+    end
+
+    # the engine runs with the user of whoever starts it: the webui on the
+    # managers, redborder-satellite on the proxies
+    groups = node['etc']['group'] || {}
+    engine_group = %w(webui redborder-satellite).find { |g| groups.key?(g) } || 'root'
+    %w(/var/lib/rb-scanner /var/lib/rb-scanner/runs /var/log/rb-scanner).each do |dir|
+      directory dir do
+        owner 'root'
+        group engine_group
+        mode '0770'
+        recursive true
+      end
+    end
+
+    Chef::Log.info('redborder-scanner (rb-scanner engine) has been configured correctly.')
   rescue => e
     Chef::Log.error(e.message)
   end
@@ -66,47 +66,26 @@ action :remove do
       ignore_failure true
       supports status: true, enable: true
       action [:stop, :disable]
+      only_if { ::File.exist?('/usr/lib/systemd/system/redborder-scanner.service') }
     end
 
-    %w(/etc/redborder-scanner).each do |path|
-      directory path do
-        recursive true
-        action :delete
+    %w(rb-scanner-request redborder-scanner).each do |pkg|
+      dnf_package pkg do
+        action :remove
+        ignore_failure true
       end
     end
 
-    # uninstall package
-    dnf_package 'redborder-scanner' do
-      action :remove
-    end
-
-    Chef::Log.info('redborder-scanner has been deleted correctly.')
+    Chef::Log.info('redborder-scanner has been removed correctly.')
   rescue => e
     Chef::Log.error(e.message)
   end
 end
 
+# The engine is not a network service anymore: nothing to register. Kept for
+# the nodes that registered the old poller in consul.
 action :register do
-  begin
-    unless node['redborder-scanner']['registered']
-      query = {}
-      query['ID'] = "redborder-scanner-#{node['hostname']}"
-      query['Name'] = 'redborder-scanner'
-      query['Address'] = "#{node['ipaddress']}"
-      query['Port'] = 443
-      json_query = Chef::JSONCompat.to_json(query)
-
-      execute 'Register service in consul' do
-        command "curl -X PUT http://localhost:8500/v1/agent/service/register -d '#{json_query}' &>/dev/null"
-        action :nothing
-      end.run_action(:run)
-
-      node.normal['redborder-scanner']['registered'] = true
-    end
-    Chef::Log.info('redborder-scanner service has been registered in consul')
-  rescue => e
-    Chef::Log.error(e.message)
-  end
+  Chef::Log.info('redborder-scanner is not a consul service anymore')
 end
 
 action :deregister do
