@@ -1,6 +1,14 @@
 cookbook-rb-scanner CHANGELOG
 ===============
 
+## 1.0.0
+
+  - Miguel Negrón
+    - [4f86b62] Merge pull request #21 from redBorder/rework_scanner_module
+  - manegron
+    - [4f86b62] Merge pull request #21 from redBorder/rework_scanner_module
+    - [8202e72] New scanner
+
 ## 0.0.10
 
   - manegron
