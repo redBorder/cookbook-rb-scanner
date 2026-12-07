@@ -8,8 +8,6 @@
 # It replaces the nmap based rb-scanner-request poller and its
 # redborder-scanner service, which are removed.
 
-include Rbscanner::Helper
-
 action :add do
   begin
     # old engine (nmap + poller service)
@@ -77,28 +75,6 @@ action :remove do
     end
 
     Chef::Log.info('redborder-scanner has been removed correctly.')
-  rescue => e
-    Chef::Log.error(e.message)
-  end
-end
-
-# The engine is not a network service anymore: nothing to register. Kept for
-# the nodes that registered the old poller in consul.
-action :register do
-  Chef::Log.info('redborder-scanner is not a consul service anymore')
-end
-
-action :deregister do
-  begin
-    if node['redborder-scanner']['registered']
-      execute 'Deregister service in consul' do
-        command "curl -X PUT http://localhost:8500/v1/agent/service/deregister/redborder-scanner-#{node['hostname']} &>/dev/null"
-        action :nothing
-      end.run_action(:run)
-
-      node.normal['redborder-scanner']['registered'] = false
-    end
-    Chef::Log.info('redborder-scanner service has been deregistered from consul')
   rescue => e
     Chef::Log.error(e.message)
   end

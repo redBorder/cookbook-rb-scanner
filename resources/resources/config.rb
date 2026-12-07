@@ -1,6 +1,6 @@
 # Cookbook:: rbscanner
 # Resource:: config
-actions :add, :remove, :register, :deregister
+actions :add, :remove
 default_action :add
 
 # The engine needs no configuration: the webui sends it every job. The
