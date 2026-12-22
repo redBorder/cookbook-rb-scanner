@@ -1,6 +1,11 @@
 cookbook-rb-scanner CHANGELOG
 ===============
 
+## 1.1.0
+
+  - manegron
+    - [44c82cf] Add engine_group
+
 ## 1.0.0
 
   - Miguel Negrón

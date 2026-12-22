@@ -8,6 +8,8 @@
 # It replaces the nmap based rb-scanner-request poller and its
 # redborder-scanner service, which are removed.
 
+include Rbscanner::Helper
+
 action :add do
   begin
     # old engine (nmap + poller service)
@@ -41,8 +43,17 @@ action :add do
 
     # the engine runs with the user of whoever starts it: the webui on the
     # managers, redborder-satellite on the proxies
-    groups = node['etc']['group'] || {}
-    engine_group = %w(webui redborder-satellite).find { |g| groups.key?(g) } || 'root'
+    engine_group = new_resource.engine_group
+    if engine_group
+      # Same as the %pre of its package (getent || groupadd -r), which may run later
+      group engine_group do
+        system true
+      end
+    else
+      # Ask the system: node['etc'] is nil because the ohai Passwd plugin is optional
+      engine_group = %w(webui redborder-satellite).find { |g| group_exists?(g) } || 'root'
+    end
+
     %w(/var/lib/rb-scanner /var/lib/rb-scanner/runs /var/log/rb-scanner).each do |dir|
       directory dir do
         owner 'root'
@@ -54,7 +65,7 @@ action :add do
 
     Chef::Log.info('redborder-scanner (rb-scanner engine) has been configured correctly.')
   rescue => e
-    Chef::Log.error(e.message)
+    Chef::Log.error("#{e.message} (#{e.backtrace&.first})")
   end
 end
 
@@ -76,6 +87,6 @@ action :remove do
 
     Chef::Log.info('redborder-scanner has been removed correctly.')
   rescue => e
-    Chef::Log.error(e.message)
+    Chef::Log.error("#{e.message} (#{e.backtrace&.first})")
   end
 end
