@@ -3,6 +3,13 @@ module Rbscanner
     require 'net/http'
     require 'uri'
     require 'json'
+    require 'etc'
+
+    def group_exists?(name)
+      !Etc.getgrnam(name).nil?
+    rescue ArgumentError
+      false
+    end
 
     def get_consul_service_ip(service, host = 'localhost', port = '8500')
       query = "/v1/catalog/service/#{service}"
