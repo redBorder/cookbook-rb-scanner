@@ -1,6 +1,16 @@
 cookbook-rb-scanner CHANGELOG
 ===============
 
+## 2.0.0
+
+  - Miguel Negrón
+    - [b569e1b] Merge pull request #20 from redBorder/improvement/#27292_remove_consul
+  - manegron
+    - [b569e1b] Merge pull request #20 from redBorder/improvement/#27292_remove_consul
+    - [210c25f] Merge branch 'development' into improvement/#27292_remove_consul
+    - [dd3c115] Merge with development
+    - [74f0a46] Remove consul dependencies
+
 ## 1.1.0
 
   - manegron
