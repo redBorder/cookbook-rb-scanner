@@ -1,6 +1,13 @@
 cookbook-rb-scanner CHANGELOG
 ===============
 
+## 2.0.1
+
+  - Miguel Negrón
+    - [89734f7] Merge pull request #22 from redBorder/bugfix/scanner_run_unit_user
+  - manegron
+    - [55ae435] Set the user of the scanner run units in the cookbook
+
 ## 2.0.0
 
   - Miguel Negrón
