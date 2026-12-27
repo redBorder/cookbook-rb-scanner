@@ -63,6 +63,38 @@ action :add do
       end
     end
 
+    # The run units (rb-scanner-run@<id>) run as that user: the %post of the
+    # package writes this drop-in only if the user exists, and on a new
+    # manager redborder-scanner is installed before redborder-webui. Without
+    # it the unit runs as root without CAP_DAC_OVERRIDE, cannot read the job
+    # of the webui and the run stays dispatched
+    execute 'rb-scanner systemd daemon-reload' do
+      command 'systemctl daemon-reload'
+      action :nothing
+    end
+
+    if engine_group == 'root'
+      directory '/etc/systemd/system/rb-scanner-run@.service.d' do
+        recursive true
+        action :delete
+        notifies :run, 'execute[rb-scanner systemd daemon-reload]', :immediately
+      end
+    else
+      directory '/etc/systemd/system/rb-scanner-run@.service.d' do
+        owner 'root'
+        group 'root'
+        mode '0755'
+      end
+
+      file '/etc/systemd/system/rb-scanner-run@.service.d/user.conf' do
+        content "[Service]\nUser=#{engine_group}\nGroup=#{engine_group}\n"
+        owner 'root'
+        group 'root'
+        mode '0644'
+        notifies :run, 'execute[rb-scanner systemd daemon-reload]', :immediately
+      end
+    end
+
     Chef::Log.info('redborder-scanner (rb-scanner engine) has been configured correctly.')
   rescue => e
     Chef::Log.error("#{e.message} (#{e.backtrace&.first})")
@@ -83,6 +115,17 @@ action :remove do
         action :remove
         ignore_failure true
       end
+    end
+
+    directory '/etc/systemd/system/rb-scanner-run@.service.d' do
+      recursive true
+      action :delete
+    end
+
+    execute 'rb-scanner systemd daemon-reload' do
+      command 'systemctl daemon-reload'
+      action :run
+      ignore_failure true
     end
 
     Chef::Log.info('redborder-scanner has been removed correctly.')
