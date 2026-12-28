@@ -1,6 +1,13 @@
 cookbook-rb-scanner CHANGELOG
 ===============
 
+## 2.0.2
+
+  - Miguel Negrón
+    - [b7d50ae] Merge pull request #23 from redBorder/feature/sbom
+  - manegron
+    - [b7d50ae] Generate the SBOM and the vulnerability report of each release
+
 ## 2.0.1
 
   - Miguel Negrón
