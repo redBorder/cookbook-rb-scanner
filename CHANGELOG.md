@@ -1,6 +1,13 @@
 cookbook-rb-scanner CHANGELOG
 ===============
 
+## 2.0.5
+
+  - Miguel Negrón
+    - [b4c184b] Merge pull request #29 from redBorder/improvement/#28026_cookbook_sbom_deps
+  - manegron
+    - [ea9ad27] Add the cookbook dependencies and the installed packages to the SBOM
+
 ## 2.0.4
 
   - Miguel Negrón
