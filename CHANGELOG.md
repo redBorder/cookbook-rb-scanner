@@ -1,6 +1,13 @@
 cookbook-rb-scanner CHANGELOG
 ===============
 
+## 2.0.4
+
+  - Miguel Negrón
+    - [6844cc8] Merge pull request #28 from redBorder/improvement/#28023_actions_node24
+  - manegron
+    - [066c96d] Update the pinned actions to their Node 24 versions
+
 ## 2.0.3
 
   - Miguel Negrón
