@@ -1,6 +1,13 @@
 cookbook-rb-scanner CHANGELOG
 ===============
 
+## 2.0.3
+
+  - Miguel Negrón
+    - [e79f401] Merge pull request #24 from redBorder/improvement/#27985_pin_ci_tools
+  - manegron
+    - [add6348] Pin the CI tools and restrict the workflow token
+
 ## 2.0.2
 
   - Miguel Negrón
